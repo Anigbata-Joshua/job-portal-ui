@@ -36,6 +36,7 @@ export default function EmployerReport() {
         <StatTile value={data.jobsCount}          label="Jobs posted" />
         <StatTile value={data.totalApplications}  label="Total applications" />
         <StatTile value={data.upcomingInterviews} label="Upcoming interviews" />
+        <StatTile value={data.recruitersCount ?? 0} label="Recruiters" />
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
