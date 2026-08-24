@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import api from '../api/client.js';
+import { login as loginApi, register as registerApi } from '../api/endpoints/auth.js';
 
 const AuthContext = createContext(null);
 
@@ -15,16 +15,16 @@ export function AuthProvider({ children }) {
     setUser(data.user);
   };
 
-  const login = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
-    persist(res.data);
-    return res.data.user;
+  const login = async ({ email, password }) => {
+    const data = await loginApi({ email, password });
+    persist(data);
+    return data.user;
   };
 
   const register = async ({ name, email, password, role }) => {
-    const res = await api.post('/auth/register', { name, email, password, role });
-    persist(res.data);
-    return res.data.user;
+    const data = await registerApi({ name, email, password, role });
+    persist(data);
+    return data.user;
   };
 
   const logout = () => {
