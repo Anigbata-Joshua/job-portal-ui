@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getCompany, createCompany, updateCompany, addRecruiter } from '../../api/endpoints/companies.js';
+import { useQuery } from '@tanstack/react-query';
+import { getCompany } from '../../api/endpoints/companies.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import CompanyForm from './CompanyForm.jsx';
 import RecruiterInvite from './RecruiterInvite.jsx';
-import Banner from '../../components/ui/Banner.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
-import { useToast } from '../../components/ui/Toast.jsx';
+import useCompanyMutations from './useCompanyMutations.js';
 
 export default function CompanyProfile() {
   const { user, updateUser } = useAuth();
-  const toast = useToast();
-  const queryClient = useQueryClient();
   const [recruiters, setRecruiters] = useState([]);
 
   const { data: company, isLoading } = useQuery({
@@ -24,33 +21,7 @@ export default function CompanyProfile() {
     if (company) setRecruiters(company.recruiters || []);
   }, [company]);
 
-  const create = useMutation({
-    mutationFn: createCompany,
-    onSuccess: (c) => {
-      updateUser({ role: 'employer', companyId: c._id });
-      queryClient.invalidateQueries({ queryKey: ['companies', c._id] });
-      toast.push('Company created. It needs admin verification before you can post jobs.', 'success');
-    },
-    onError: (err) => toast.push(err.response?.data?.message || 'Could not create company', 'error'),
-  });
-
-  const update = useMutation({
-    mutationFn: ({ id, body }) => updateCompany(id, body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['companies', user.companyId] });
-      toast.push('Company updated', 'success');
-    },
-    onError: (err) => toast.push(err.response?.data?.message || 'Update failed', 'error'),
-  });
-
-  const invite = useMutation({
-    mutationFn: ({ id, userId }) => addRecruiter(id, userId),
-    onSuccess: (c) => {
-      setRecruiters(c.recruiters || []);
-      toast.push('Recruiter added', 'success');
-    },
-    onError: (err) => toast.push(err.response?.data?.message || 'Invite failed', 'error'),
-  });
+  const { create, update, invite } = useCompanyMutations({ user, updateUser });
 
   if (!user?.companyId && !isLoading) {
     return (
@@ -87,7 +58,10 @@ export default function CompanyProfile() {
 
       <RecruiterInvite
         recruiters={recruiters}
-        onAdd={(userId) => invite.mutate({ id: company._id, userId })}
+        onAdd={async (userId) => {
+          const res = await invite.mutateAsync({ id: company._id, userId });
+          if (res?.recruiters) setRecruiters(res.recruiters);
+        }}
         submitting={invite.isPending}
       />
     </div>

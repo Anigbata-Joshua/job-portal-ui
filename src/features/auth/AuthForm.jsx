@@ -4,18 +4,14 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { errorMessage } from '../../api/client.js';
 import { useToast } from '../../components/ui/Toast.jsx';
 import Button from '../../components/ui/Button.jsx';
-import { Field, TextInput, TextArea } from '../../components/ui/Field.jsx';
+import { Field, TextInput } from '../../components/ui/Field.jsx';
 import RoleToggle from './RoleToggle.jsx';
 import PasswordRules from './PasswordRules.jsx';
-import {
-  validateName,
-  validateEmail,
-  validatePassword,
-  validateLoginPassword,
-} from '../../utils/validators.js';
+import AuthTabs from './AuthTabs.jsx';
+import { makeAuthValidator, mapServerErrorToField } from './authValidators.js';
 
-// One form, two actions. A top-level tab picks login vs. register.
-// Within register, the role toggle picks job_seeker vs. employer.
+// One form, two actions. Tabs pick login vs. register; within register, the
+// role toggle picks job_seeker vs. employer.
 export default function AuthForm() {
   const [mode, setMode] = useState('login');
   const isLogin = mode === 'login';
@@ -29,27 +25,7 @@ export default function AuthForm() {
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
-  const validateField = (name, value, all) => {
-    if (isLogin) {
-      if (name === 'email')    return validateEmail(value);
-      if (name === 'password') return validateLoginPassword(value);
-      return null;
-    }
-    if (name === 'name')     return validateName(value);
-    if (name === 'email')    return validateEmail(value);
-    if (name === 'password') return validatePassword(value);
-    return null;
-  };
-
-  const validateAll = () => {
-    const next = {};
-    for (const k of Object.keys(form)) {
-      const msg = validateField(k, form[k], form);
-      if (msg) next[k] = msg;
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  };
+  const switchMode = (next) => { setMode(next); setErrors({}); };
 
   const setField = (name, value) => {
     setForm((f) => ({ ...f, [name]: value }));
@@ -57,8 +33,20 @@ export default function AuthForm() {
   };
 
   const onBlur = (name) => {
-    const msg = validateField(name, form[name], form);
+    const validator = makeAuthValidator(mode);
+    const msg = validator(name, form[name]);
     setErrors((e) => ({ ...e, [name]: msg || undefined }));
+  };
+
+  const validateAll = () => {
+    const validator = makeAuthValidator(mode);
+    const next = {};
+    for (const k of Object.keys(form)) {
+      const msg = validator(k, form[k]);
+      if (msg) next[k] = msg;
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
   const submit = async (e) => {
@@ -66,30 +54,28 @@ export default function AuthForm() {
     if (!validateAll()) return;
     setSubmitting(true);
     try {
-      let user;
-      if (isLogin) {
-        user = await login({ email: form.email, password: form.password });
-        toast.push(`Welcome back, ${user.name.split(' ')[0]}`, 'success');
-      } else {
-        user = await register({ name: form.name, email: form.email, password: form.password, role });
-        toast.push(`Account created — welcome, ${user.name.split(' ')[0]}`, 'success');
-      }
+      const user = isLogin
+        ? await login({ email: form.email, password: form.password })
+        : await register({ name: form.name, email: form.email, password: form.password, role });
+
+      toast.push(
+        isLogin
+          ? `Welcome back, ${user.name.split(' ')[0]}`
+          : `Account created — welcome, ${user.name.split(' ')[0]}`,
+        'success'
+      );
+
       const dest =
         user.role === 'admin' ? '/admin/pending' :
         user.role === 'job_seeker' ? '/jobs' :
         '/employer/dashboard';
       navigate(dest, { replace: true });
     } catch (err) {
-      const status = err.response?.status;
-      const msg = errorMessage(err);
-      // Surface server errors on the relevant field, not a generic toast.
-      if (status === 409 && !isLogin) {
-        setErrors((e) => ({ ...e, email: 'An account already exists for this email — try logging in instead' }));
-      } else if (status === 401 && isLogin) {
-        setErrors((e) => ({ ...e, password: "That password doesn't match — check caps lock, or reset it" }));
-        toast.push(msg, 'error');
+      const fieldError = mapServerErrorToField(err, mode);
+      if (fieldError) {
+        setErrors((e) => ({ ...e, [fieldError.field]: fieldError.message }));
       } else {
-        toast.push(msg, 'error');
+        toast.push(errorMessage(err), 'error');
       }
     } finally {
       setSubmitting(false);
@@ -100,26 +86,9 @@ export default function AuthForm() {
     <div className="auth-shell">
       <div className="auth-card">
         <div className="auth-brand">Ledger</div>
-        <div className="auth-tagline">
-          {isLogin ? 'Sign in to continue' : 'Create your account'}
-        </div>
+        <div className="auth-tagline">{isLogin ? 'Sign in to continue' : 'Create your account'}</div>
 
-        <div className="segmented">
-          <button
-            type="button"
-            className={isLogin ? 'active' : ''}
-            onClick={() => { setMode('login'); setErrors({}); }}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            className={!isLogin ? 'active' : ''}
-            onClick={() => { setMode('register'); setErrors({}); }}
-          >
-            Create account
-          </button>
-        </div>
+        <AuthTabs value={mode} onChange={switchMode} />
 
         <form onSubmit={submit} noValidate>
           {!isLogin && (
@@ -162,20 +131,12 @@ export default function AuthForm() {
 
           {!isLogin && (
             <>
-              <div style={{ marginTop: 18, marginBottom: 4, fontSize: 12.5, fontWeight: 600 }}>
-                I am a
-              </div>
+              <div style={{ marginTop: 18, marginBottom: 4, fontSize: 12.5, fontWeight: 600 }}>I am a</div>
               <RoleToggle value={role} onChange={setRole} />
             </>
           )}
 
-          <Button
-            type="submit"
-            variant="primary"
-            block
-            loading={submitting}
-            style={{ marginTop: 8 }}
-          >
+          <Button type="submit" variant="primary" block loading={submitting} style={{ marginTop: 8 }}>
             {isLogin
               ? (submitting ? 'Signing in…' : 'Sign in')
               : (submitting ? 'Creating account…' : 'Create account')}
@@ -184,9 +145,9 @@ export default function AuthForm() {
 
         <div className="auth-switch">
           {isLogin ? (
-            <>New here? <Link to="/auth" onClick={(e) => { e.preventDefault(); setMode('register'); setErrors({}); }}>Create an account</Link></>
+            <>New here? <Link to="/auth" onClick={(e) => { e.preventDefault(); switchMode('register'); }}>Create an account</Link></>
           ) : (
-            <>Already have an account? <Link to="/auth" onClick={(e) => { e.preventDefault(); setMode('login'); setErrors({}); }}>Sign in</Link></>
+            <>Already have an account? <Link to="/auth" onClick={(e) => { e.preventDefault(); switchMode('login'); }}>Sign in</Link></>
           )}
         </div>
       </div>

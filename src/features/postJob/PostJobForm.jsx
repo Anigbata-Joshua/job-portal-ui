@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation } from '@tanstack/react-query';
-import { createJob } from '../../api/endpoints/jobs.js';
 import SalaryFields from './SalaryFields.jsx';
 import JobDetailsFields from './JobDetailsFields.jsx';
 import Banner from '../../components/ui/Banner.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Field, TextInput, TextArea, Select } from '../../components/ui/Field.jsx';
-import { useToast } from '../../components/ui/Toast.jsx';
+import usePostJobMutation from './usePostJobMutation.js';
 
 const initial = {
   title: '', description: '', location: '',
@@ -18,16 +16,7 @@ const initial = {
 export default function PostJobForm() {
   const [form, setForm] = useState(initial);
   const navigate = useNavigate();
-  const toast = useToast();
-
-  const mutation = useMutation({
-    mutationFn: createJob,
-    onSuccess: (job) => {
-      toast.push('Job posted', 'success');
-      navigate(`/jobs/${job._id}`);
-    },
-    onError: (err) => toast.push(err.response?.data?.message || 'Could not post job', 'error'),
-  });
+  const mutation = usePostJobMutation({ onPosted: (job) => navigate(`/jobs/${job._id}`) });
 
   const submit = (e) => {
     e.preventDefault();
@@ -50,22 +39,16 @@ export default function PostJobForm() {
 
       <form className="card" onSubmit={submit}>
         <Field label="Title">
-          <TextInput
-            required value={form.title}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-          />
+          <TextInput required value={form.title}
+            onChange={(e) => setForm({ ...form, title: e.target.value })} />
         </Field>
         <Field label="Description">
-          <TextArea
-            required value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
+          <TextArea required value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })} />
         </Field>
         <Field label="Location">
-          <TextInput
-            required value={form.location}
-            onChange={(e) => setForm({ ...form, location: e.target.value })}
-          />
+          <TextInput required value={form.location}
+            onChange={(e) => setForm({ ...form, location: e.target.value })} />
         </Field>
         <JobDetailsFields form={form} onChange={setForm} />
         <SalaryFields form={form} onChange={setForm} />
