@@ -3,12 +3,12 @@ import { useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useJob, jobKeys } from '../../hooks/useApi.js';
 import { useToast } from '../../components/ui/Toast.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import Banner from '../../components/ui/Banner.jsx';
 import Button from '../../components/ui/Button.jsx';
 import JobMeta from './JobMeta.jsx';
-import JobActionBar from './JobActionBar.jsx';
 import SalaryRange from './SalaryRange.jsx';
 import JobDetailBody from './JobDetailBody.jsx';
 import ApplyForm from './ApplyForm.jsx';
@@ -19,10 +19,16 @@ export default function JobDetail() {
   const { id } = useParams();
   const toast = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [showApply, setShowApply] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const { data: job, isLoading, isError, error } = useJob(id);
+
+  // Apply + Save are job-seeker-only actions. An employer or recruiter who
+  // happens to land on /jobs/:id shouldn't see the affordances to apply to
+  // their own posting.
+  const canApplyOrSave = user?.role === 'job_seeker';
 
   const saveMutation = useMutation({
     mutationFn: () => saved ? savedApi.unsaveJob(id) : savedApi.saveJob(id),
@@ -43,7 +49,7 @@ export default function JobDetail() {
       <div className="page-eyebrow">Job listing</div>
       <JobMeta job={job} />
 
-      {job.status === 'open' && (
+      {job.status === 'open' && canApplyOrSave && (
         <div style={{ display: 'flex', gap: 10, marginBottom: 24 }}>
           <Button variant="primary" onClick={() => setShowApply(true)}>Apply now</Button>
           <Button
@@ -55,10 +61,6 @@ export default function JobDetail() {
           </Button>
         </div>
       )}
-
-      <JobActionBar job={job} saved={saved}
-        onToggleSave={() => saveMutation.mutate()}
-        saving={saveMutation.isPending} />
 
       <SalaryRange job={job} />
       <JobDetailBody job={job} />
