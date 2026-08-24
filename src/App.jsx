@@ -18,6 +18,7 @@ import SeekerReportPage from './pages/SeekerReportPage.jsx';
 import CompanyPage from './pages/CompanyPage.jsx';
 import PostJobPage from './pages/PostJobPage.jsx';
 import MyJobsPage from './pages/MyJobsPage.jsx';
+import MyJobDetailPage from './pages/MyJobDetailPage.jsx';
 import ApplicantsPage from './pages/ApplicantsPage.jsx';
 import EmployerReportPage from './pages/EmployerReportPage.jsx';
 import AdminPendingPage from './pages/AdminPendingPage.jsx';
@@ -71,6 +72,7 @@ export default function App() {
               <Route path="/company"                element={<ProtectedRoute roles={['employer', 'recruiter']}><CompanyPage /></ProtectedRoute>} />
               <Route path="/post-job"               element={<ProtectedRoute roles={['employer', 'recruiter']}><PostJobPage /></ProtectedRoute>} />
               <Route path="/my-jobs"                element={<ProtectedRoute roles={['employer', 'recruiter']}><MyJobsPage /></ProtectedRoute>} />
+              <Route path="/my-jobs/:jobId"         element={<ProtectedRoute roles={['employer', 'recruiter']}><MyJobDetailPage /></ProtectedRoute>} />
               <Route path="/applicants/:jobId"      element={<ProtectedRoute roles={['employer', 'recruiter']}><ApplicantsPage /></ProtectedRoute>} />
               <Route path="/reports"                element={<ProtectedRoute roles={['employer', 'recruiter']}><EmployerReportPage /></ProtectedRoute>} />
               <Route path="/employer/dashboard"     element={<ProtectedRoute roles={['employer', 'recruiter']}><EmployerDashboard /></ProtectedRoute>} />

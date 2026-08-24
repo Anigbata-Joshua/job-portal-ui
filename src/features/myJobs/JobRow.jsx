@@ -7,7 +7,7 @@ export default function JobRow({ job, onSetStatus }) {
     <div className="card job-card">
       <div>
         <div className="job-title">
-          <Link to={`/jobs/${job._id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+          <Link to={`/my-jobs/${job._id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
             {job.title}
           </Link>
         </div>
