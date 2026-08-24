@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEmployerReport } from '../../hooks/useApi.js';
-import * as jobsApi from '../../api/endpoints/jobs.js';
+import { getMyJobs } from '../../api/endpoints/jobs.js';
 import StatTile from '../../components/charts/StatTile.jsx';
 import BarChart from '../../components/charts/BarChart.jsx';
+import WeeklyApplicationsChart from './WeeklyApplicationsChart.jsx';
 import Skeleton from '../../components/ui/Skeleton.jsx';
 import Banner from '../../components/ui/Banner.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -13,10 +14,10 @@ import { Link } from 'react-router-dom';
 
 export default function EmployerReport() {
   const { data, isLoading, isError, error } = useEmployerReport();
-  // Recent job-updates list — comes from GET /jobs/my (employer-scoped).
+  // Recent job-updates list comes from GET /jobs/my (employer-scoped).
   const { data: myJobs } = useQuery({
     queryKey: ['jobs', 'my'],
-    queryFn: jobsApi.getMyJobs,
+    queryFn: getMyJobs,
   });
 
   if (isError) return <Banner type="error">{errorMessage(error)}</Banner>;
@@ -39,9 +40,17 @@ export default function EmployerReport() {
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
+        <h3 style={{ marginBottom: 12 }}>Applications this week</h3>
+        <WeeklyApplicationsChart jobs={myJobs || []} />
+      </div>
+
+      <div className="card" style={{ marginBottom: 16 }}>
         <h3 style={{ marginBottom: 12 }}>Applications by status</h3>
         {chartData.length === 0 ? (
-          <EmptyState title="No applications yet" message="As applicants come in, you'll see them broken down here." />
+          <EmptyState
+            title="No applications yet"
+            message="As applicants come in, you'll see them broken down here."
+          />
         ) : (
           <BarChart data={chartData} xKey="label" dataKey="count" />
         )}
@@ -50,7 +59,10 @@ export default function EmployerReport() {
       <div className="card">
         <h3 style={{ marginBottom: 12 }}>Recent job updates</h3>
         {(!myJobs || myJobs.length === 0) ? (
-          <EmptyState title="No postings yet" message="Post your first job from the 'My postings' page." />
+          <EmptyState
+            title="No postings yet"
+            message="Post your first job from the 'My postings' page."
+          />
         ) : (
           <table className="table-simple">
             <thead>
