@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { errorMessage } from '../../api/client.js';
 import { useToast } from '../../components/ui/Toast.jsx';
 import Button from '../../components/ui/Button.jsx';
 import { Field, TextInput } from '../../components/ui/Field.jsx';
-import RoleToggle from './RoleToggle.jsx';
 import PasswordRules from './PasswordRules.jsx';
 import AuthTabs from './AuthTabs.jsx';
 import { makeAuthValidator, mapServerErrorToField } from './authValidators.js';
 
-// One form, two actions. Tabs pick login vs. register; within register, the
-// role toggle picks job_seeker vs. employer.
+// One form, two actions. Tabs pick login vs. register.
+// Registration defaults to job_seeker; employers sign up the same way and
+// create their company from /company once they're inside. The brief removed
+// the visible role toggle.
 export default function AuthForm() {
   const [mode, setMode] = useState('login');
   const isLogin = mode === 'login';
@@ -21,9 +23,11 @@ export default function AuthForm() {
   const toast = useToast();
 
   const [form, setForm] = useState({ name: '', email: '', password: '' });
-  const [role, setRole] = useState('job_seeker');
+  // Always register as a job_seeker. Employers get their `employer` role via
+  // `POST /api/companies`, which auto-upgrades the user server-side.
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const switchMode = (next) => { setMode(next); setErrors({}); };
 
@@ -56,7 +60,7 @@ export default function AuthForm() {
     try {
       const user = isLogin
         ? await login({ email: form.email, password: form.password })
-        : await register({ name: form.name, email: form.email, password: form.password, role });
+        : await register({ name: form.name, email: form.email, password: form.password, role: 'job_seeker' });
 
       toast.push(
         isLogin
@@ -117,24 +121,41 @@ export default function AuthForm() {
           </Field>
 
           <Field label="Password" error={errors.password}>
-            <TextInput
-              type="password"
-              value={form.password}
-              onChange={(e) => setField('password', e.target.value)}
-              onBlur={() => onBlur('password')}
-              error={errors.password}
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-              placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
-            />
+            <div style={{ position: 'relative' }}>
+              <TextInput
+                type={showPassword ? 'text' : 'password'}
+                value={form.password}
+                onChange={(e) => setField('password', e.target.value)}
+                onBlur={() => onBlur('password')}
+                error={errors.password}
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
+                style={{ paddingRight: 40 }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                style={{
+                  position: 'absolute',
+                  right: 8,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 6,
+                  cursor: 'pointer',
+                  color: 'var(--text-muted)',
+                  display: 'flex',
+                  alignItems: 'center',
+                }}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             {!isLogin && <PasswordRules value={form.password} />}
           </Field>
-
-          {!isLogin && (
-            <>
-              <div style={{ marginTop: 18, marginBottom: 4, fontSize: 12.5, fontWeight: 600 }}>I am a</div>
-              <RoleToggle value={role} onChange={setRole} />
-            </>
-          )}
 
           <Button type="submit" variant="primary" block loading={submitting} style={{ marginTop: 8 }}>
             {isLogin
