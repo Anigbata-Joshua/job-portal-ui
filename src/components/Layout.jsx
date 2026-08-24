@@ -1,10 +1,30 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
+import {
+  Briefcase, FileText, Bookmark, FileSignature, Bell,
+  BarChart2, Building2, ListChecks, PlusSquare, PieChart,
+  ShieldCheck, LayoutDashboard,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { humanize } from '../utils/formatters.js';
+import TopBar from './TopBar.jsx';
+import Footer from './Footer.jsx';
 
-// Navigation per role. Note: there's NO chat/messaging item anywhere.
-// The reference screenshot's "Messages" slot is renamed to "Notifications"
-// because no chat endpoints exist in the API (brief section 2).
+// Navigation per role, with a Lucide icon per link. The brief removes the
+// "Navigate" header and adds icons for visual scannability.
+const ICONS = {
+  '/jobs':          Briefcase,
+  '/applications':  FileText,
+  '/saved':         Bookmark,
+  '/resumes':       FileSignature,
+  '/notifications': Bell,
+  '/my-report':     BarChart2,
+  '/company':       Building2,
+  '/my-jobs':       ListChecks,
+  '/post-job':      PlusSquare,
+  '/reports':       PieChart,
+  '/admin/pending': ShieldCheck,
+  '/admin/reports': LayoutDashboard,
+};
+
 const SEEKER_LINKS = [
   { to: '/jobs',          label: 'Job board' },
   { to: '/applications',  label: 'My applications' },
@@ -29,15 +49,15 @@ const ADMIN_LINKS = [
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  // ProtectedRoute already gates this route, but if we ever render Layout
+  // without a user (deep link, race condition), bail out cleanly.
+  const { user } = useAuth();
+  if (!user) return null;
 
   const links =
     user.role === 'admin' ? ADMIN_LINKS :
     user.role === 'job_seeker' ? SEEKER_LINKS :
     EMPLOYER_LINKS;
-
-  const roleLabel = humanize(user.role);
 
   return (
     <div className="shell">
@@ -48,33 +68,29 @@ export default function Layout() {
         </div>
 
         <div className="nav-group">
-          <div className="nav-label">Navigate</div>
-          {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
-            >
-              {l.label}
-            </NavLink>
-          ))}
-        </div>
-
-        <div className="user-card">
-          <div className="user-name">{user.name}</div>
-          <div className="user-role">{roleLabel}</div>
-          <button
-            className="signout-btn"
-            onClick={() => { logout(); navigate('/auth'); }}
-          >
-            Sign out
-          </button>
+          {links.map((l) => {
+            const Icon = ICONS[l.to] || Briefcase;
+            return (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
+              >
+                <Icon size={16} />
+                <span>{l.label}</span>
+              </NavLink>
+            );
+          })}
         </div>
       </aside>
 
-      <main className="main">
-        <Outlet />
-      </main>
+      <div className="main-col">
+        <TopBar />
+        <main className="main">
+          <Outlet />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }
