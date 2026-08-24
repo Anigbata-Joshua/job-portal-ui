@@ -6,7 +6,8 @@ import Button from '../../components/ui/Button.jsx';
 import Banner from '../../components/ui/Banner.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
 
-// POST /resumes is multipart/form-data: resume file + title + summary + skills + isDefault
+// POST /resumes is multipart/form-data: resume (file) + title + summary + skills + isDefault.
+// We let axios set Content-Type automatically so the boundary is preserved.
 export default function ResumeUploadForm({ onUploaded }) {
   const [title, setTitle] = useState('');
   const [file, setFile] = useState(null);
@@ -16,12 +17,16 @@ export default function ResumeUploadForm({ onUploaded }) {
     mutationFn: (formData) => uploadResume(formData),
     onSuccess: () => {
       toast.push('Resume uploaded', 'success');
-      setTitle(''); setFile(null);
-      // reset native file input by re-rendering the form below — the parent
-      // replaces the list, which is enough for a UX-level reset.
+      setTitle('');
+      setFile(null);
       onUploaded?.();
     },
-    onError: (err) => toast.push(err.response?.data?.message || 'Upload failed', 'error'),
+    onError: (err) => {
+      // Surface the server's actual message — generic "Upload failed" hides
+      // the real cause (validation, missing field, file too large, etc.).
+      const msg = err.response?.data?.message || err.message || 'Upload failed';
+      toast.push(msg, 'error');
+    },
   });
 
   const submit = (e) => {
@@ -37,7 +42,9 @@ export default function ResumeUploadForm({ onUploaded }) {
     <form className="card" onSubmit={submit}>
       <h3 style={{ marginBottom: 14 }}>Upload a resume</h3>
       {mutation.isError && (
-        <Banner type="error">{mutation.error.response?.data?.message || 'Upload failed'}</Banner>
+        <Banner type="error">
+          {mutation.error.response?.data?.message || 'Upload failed'}
+        </Banner>
       )}
       <Field label="Title">
         <TextInput
@@ -54,8 +61,11 @@ export default function ResumeUploadForm({ onUploaded }) {
           onChange={(e) => setFile(e.target.files?.[0])}
           required
           style={{
-            width: '100%', border: '1px solid var(--line)',
-            borderRadius: 8, padding: '9px 11px', background: 'white',
+            width: '100%',
+            border: '1px solid var(--line)',
+            borderRadius: 8,
+            padding: '9px 11px',
+            background: 'white',
           }}
         />
       </Field>
