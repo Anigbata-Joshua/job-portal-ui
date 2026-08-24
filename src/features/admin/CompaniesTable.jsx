@@ -5,6 +5,7 @@ import Skeleton from '../../components/ui/Skeleton.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Modal from '../../components/ui/Modal.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
+import Table from '../../components/ui/Table.jsx';
 import { useToast } from '../../components/ui/Toast.jsx';
 import { timeAgo } from '../../utils/formatters.js';
 
@@ -84,7 +85,7 @@ export default function CompaniesTable() {
         />
       ) : (
         <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <table className="table-simple" style={{ margin: 0 }}>
+          <Table>
             <thead>
               <tr>
                 <th style={{ width: 50 }}>S/N</th>
@@ -128,7 +129,7 @@ export default function CompaniesTable() {
                 );
               })}
             </tbody>
-          </table>
+          </Table>
         </div>
       )}
 

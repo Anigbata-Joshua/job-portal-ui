@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, ChevronDown, LogOut, Briefcase } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, Briefcase, Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useNotifications, notifKeys } from '../hooks/useApi.js';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,11 +8,12 @@ import { markRead } from '../api/endpoints/notifications.js';
 import { humanize, timeAgo } from '../utils/formatters.js';
 
 // TopBar — sticky header mounted inside every authenticated page.
-// Two affordances:
-//   1. Notification bell with unread badge + dropdown of recent items.
-//   2. Avatar + chevron dropdown for the user (name, role, sign out).
-// Clicks outside either dropdown close them.
-export default function TopBar() {
+// Three affordances:
+//   1. Mobile menu button (only visible ≤ 920px) — toggles the side drawer.
+//   2. Notification bell with unread badge + dropdown of recent items.
+//   3. Avatar + chevron dropdown for the user (name, role, sign out).
+// Clicks outside either dropdown close them. Escape closes them too.
+export default function TopBar({ onMenuToggle }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -56,6 +57,16 @@ export default function TopBar() {
   return (
     <header className="topbar" ref={rootRef}>
       <div className="topbar-left">
+        {onMenuToggle && (
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            onClick={onMenuToggle}
+            aria-label="Open navigation menu"
+          >
+            <Menu size={18} />
+          </button>
+        )}
         <Link to="/" className="topbar-brand">
           <Briefcase size={16} />
           <span>Ledger</span>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import StatusBadge from '../../components/ui/StatusBadge.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
+import Table from '../../components/ui/Table.jsx';
 import { formatDate } from '../../utils/formatters.js';
 
 export default function RecentJobsTable({ jobs = [] }) {
@@ -13,7 +14,7 @@ export default function RecentJobsTable({ jobs = [] }) {
     );
   }
   return (
-    <table className="table-simple">
+    <Table>
       <thead>
         <tr><th>Title</th><th>Status</th><th>Applicants</th><th>Updated</th></tr>
       </thead>
@@ -31,6 +32,6 @@ export default function RecentJobsTable({ jobs = [] }) {
           </tr>
         ))}
       </tbody>
-    </table>
+    </Table>
   );
 }
