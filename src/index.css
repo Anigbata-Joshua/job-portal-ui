@@ -27,6 +27,10 @@
   --coral:      #C14C3C;
   --coral-soft: #F7E0DC;
 
+  --green:      #16A34A;
+  --green-ink:  #14532D;
+  --green-soft: #DCFCE7;
+
   /* Text */
   --text:        #12131A;
   --text-muted:  #5B5E6B;
@@ -203,6 +207,193 @@ button, input, select, textarea {
 }
 @media (max-width: 720px) { .main { padding: 22px 18px 60px; } }
 
+/* The right-hand column is a vertical stack: TopBar (sticky) + main (page)
+   + Footer. Items are full-width, so the existing `.main` max-width rule
+   still applies. */
+.main-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ================================================================
+   TopBar — sticky header inside every authenticated page.
+   ================================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 32px;
+  background: var(--paper-raised);
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 720px) { .topbar { padding: 10px 16px; } }
+
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.topbar-brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-display);
+  font-size: 18px; font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.015em;
+}
+
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+
+.topbar-dropdown-wrap { position: relative; }
+
+.topbar-bell {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  color: var(--text);
+  transition: border-color var(--t-fast) var(--ease);
+}
+.topbar-bell:hover { border-color: var(--ink); }
+.topbar-bell-dot {
+  position: absolute;
+  top: -4px; right: -4px;
+  min-width: 18px; height: 18px;
+  padding: 0 5px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 10px; font-weight: 700;
+  border-radius: var(--r-pill);
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--paper-raised);
+}
+
+.topbar-user {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 500;
+}
+.topbar-user:hover { background: var(--paper-2); }
+.topbar-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 12px; font-weight: 700;
+}
+.topbar-user-name {
+  font-size: 13.5px;
+}
+@media (max-width: 560px) { .topbar-user-name { display: none; } }
+
+.topbar-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 280px;
+  max-width: 360px;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-lift);
+  padding: 8px;
+  z-index: 30;
+}
+
+/* Notifications dropdown lists recent items; user dropdown lists menu items. */
+.topbar-dropdown-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.topbar-dropdown-head a {
+  font-size: 12px; font-weight: 500; color: var(--teal); text-decoration: none;
+}
+.topbar-dropdown-empty {
+  padding: 18px 10px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.topbar-notif {
+  display: block; width: 100%; text-align: left;
+  background: transparent; border: none;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+.topbar-notif:hover { background: var(--paper-2); }
+.topbar-notif.unread { border-left: 3px solid var(--teal); padding-left: 7px; }
+.topbar-notif-title {
+  font-size: 13px; font-weight: 600; margin-bottom: 2px;
+}
+.topbar-notif-msg {
+  font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.topbar-notif-meta { font-size: 11px; color: var(--text-muted); }
+
+.topbar-user-info {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.topbar-user-info-name { font-weight: 600; font-size: 13.5px; }
+.topbar-user-info-role {
+  font-family: var(--font-mono);
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.topbar-menu-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  background: transparent;
+  border: none;
+  border-radius: var(--r-sm);
+  font-size: 13.5px;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+.topbar-menu-item:hover { background: var(--paper-2); }
+.topbar-menu-item.danger { color: var(--coral); }
+
+/* ================================================================
+   App Footer — global, used on every authenticated page.
+   ================================================================ */
+.app-footer {
+  padding: 22px 32px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-raised);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.app-footer-sub { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; font-size: 10.5px; }
+@media (max-width: 720px) { .app-footer { padding: 18px 16px; } }
+
 .page-head {
   display: flex;
   justify-content: space-between;
@@ -356,6 +547,7 @@ button, input, select, textarea {
 .badge-teal    { background: var(--teal-soft); color: var(--teal); }
 .badge-amber   { background: var(--amber-soft); color: var(--amber-ink); }
 .badge-coral   { background: var(--coral-soft); color: var(--coral); }
+.badge-green   { background: var(--green-soft); color: var(--green-ink); }
 
 /* Banner */
 .banner {

@@ -6,7 +6,7 @@ const tone = {
   under_review: 'amber',
   shortlisted:  'amber',
   interview:    'teal',
-  offered:      'teal',
+  offered:      'green',  // distinct from 'interview' so the eye can tell at a glance
   rejected:     'coral',
   withdrawn:    'coral',
   open:         'teal',
@@ -14,6 +14,8 @@ const tone = {
   draft:        'amber',
   // interview statuses
   scheduled:    'teal',
+  accepted:     'green',
+  declined:     'coral',
   completed:    'neutral',
   cancelled:    'coral',
   rescheduled:  'amber',
