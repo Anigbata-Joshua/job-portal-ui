@@ -3,6 +3,7 @@
 // /reports/admin or count jobs/jobs.length — never a fake number.
 import { useQuery } from '@tanstack/react-query';
 import { searchJobs } from '../../api/endpoints/jobs.js';
+import SectionHead from './SectionHead.jsx';
 
 function Stat({ num, label }) {
   return (
@@ -27,11 +28,14 @@ export default function StatStrip() {
   const companies = new Set((jobs || []).map((j) => j.company?._id).filter(Boolean)).size;
 
   return (
-    <div className="stat-strip">
-      <Stat num={openRoles || '—'} label="Open roles right now" />
-      <Stat num={companies || '—'} label="Companies hiring" />
-      <Stat num="100+" label="Industries covered" />
-      <Stat num="24/7" label="Pipeline, always on" />
+    <div>
+      <SectionHead eyebrow="By the numbers" title="What's happening right now" />
+      <div className="stat-strip" style={{ marginBottom: 0 }}>
+        <Stat num={openRoles || '—'} label="Open roles right now" />
+        <Stat num={companies || '—'} label="Companies hiring" />
+        <Stat num="100+" label="Industries covered" />
+        <Stat num="24/7" label="Pipeline, always on" />
+      </div>
     </div>
   );
 }

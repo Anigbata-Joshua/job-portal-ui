@@ -21,7 +21,7 @@ function buildQs(q) {
 export default function CategoryRow() {
   const navigate = useNavigate();
   return (
-    <section className="section">
+    <div>
       <div className="section-head">
         <div>
           <div className="page-eyebrow">Explore</div>
@@ -46,6 +46,6 @@ export default function CategoryRow() {
           </button>
         ))}
       </div>
-    </section>
+    </div>
   );
 }

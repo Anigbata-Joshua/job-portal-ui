@@ -11,7 +11,7 @@ export default function FeaturedJobs() {
   const jobs = (data || []).slice(0, 6);
 
   return (
-    <section className="section">
+    <section className="home-section">
       <SectionHead
         eyebrow="Featured"
         title="Latest open roles"

@@ -27,7 +27,7 @@ export default function CompanyGrid() {
     .slice(0, 8);
 
   return (
-    <section className="section">
+    <div>
       <div className="section-head">
         <div>
           <div className="page-eyebrow">Companies</div>
@@ -79,6 +79,6 @@ export default function CompanyGrid() {
           </motion.div>
         ))}
       </div>
-    </section>
+    </div>
   );
 }
