@@ -1,7 +1,5 @@
 import axios from 'axios';
 
-// Point this at your running API — defaults to the local dev server.
-// Override with a .env file: VITE_API_URL=http://localhost:5000/api
 const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const api = axios.create({ baseURL });
@@ -13,22 +11,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// If a request comes back 401 (expired/invalid token), clear the stored
-// session so the app falls back to the login screen instead of getting
-// stuck in a broken, half-authenticated state.
+// Centralized 401 handling: a single place that knows "session is dead,
+// log out, route to /auth". Pages don't repeat this.
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('user');
+      // Hard navigation to /auth — runs once per 401, not per page.
+      if (typeof window !== 'undefined' && window.location.pathname !== '/auth') {
+        window.location.assign('/auth');
+      }
     }
     return Promise.reject(err);
   }
 );
 
-// Small helper so every page can pull a readable message out of any
-// error shape the API sends back, instead of repeating this everywhere.
+// Pull a readable message out of any error shape the API sends back.
 export const errorMessage = (err) =>
   err.response?.data?.message || err.message || 'Something went wrong';
 
