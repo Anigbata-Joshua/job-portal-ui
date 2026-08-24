@@ -1,2 +1,2 @@
-import PendingCompanies from '../features/admin/PendingCompanies.jsx';
-export default function AdminPendingPage() { return <PendingCompanies />; }
+import CompaniesTable from '../features/admin/CompaniesTable.jsx';
+export default function AdminPendingPage() { return <CompaniesTable />; }
